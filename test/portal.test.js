@@ -143,6 +143,30 @@ test('un callback con state distinto no crea sesión', async () => {
   assert.equal(me.status, 401)
 })
 
+test('un callback sin login previo no crea sesión', async () => {
+  const { app, oidc } = build()
+  const agent = request.agent(app)
+  const callback = await agent.get('/callback?code=user-code&state=expected-state')
+  assert.equal(callback.status, 302)
+  assert.match(callback.headers.location, /error=state/)
+  assert.equal(oidc.completes, 0)
+  assert.equal((await agent.get('/api/me')).status, 401)
+})
+
+test('un callback con error del proveedor no crea sesión', async () => {
+  const { app, oidc } = build()
+  const agent = request.agent(app)
+  await agent.get('/login')
+
+  const callback = await agent.get(
+    '/callback?error=access_denied&state=expected-state',
+  )
+  assert.equal(callback.status, 302)
+  assert.match(callback.headers.location, /error=proveedor/)
+  assert.equal(oidc.completes, 0)
+  assert.equal((await agent.get('/api/me')).status, 401)
+})
+
 test('un canje fallido no crea sesión', async () => {
   const { app } = build()
   const agent = request.agent(app)
