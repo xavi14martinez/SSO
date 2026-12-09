@@ -39,11 +39,11 @@
       "serviceAccountsEnabled": false,
       "frontchannelLogout": true,
       "fullScopeAllowed": true,
-      "redirectUris": ["https://localhost:3000/callback"],
-      "webOrigins": ["https://localhost:3000"],
+      "redirectUris": ["https://sso-portal-web:3000/callback"],
+      "webOrigins": ["https://sso-portal-web:3000"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "https://localhost:3000##https://localhost:3000/"
+        "post.logout.redirect.uris": "https://sso-portal-web:3000##https://sso-portal-web:3000/"
       }
     }
   ],

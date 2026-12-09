@@ -4,14 +4,18 @@ services:
     command:
       - start-dev
       - --import-realm
-      - --http-enabled=true
+      - --http-enabled=false
+      - --https-certificate-file=/opt/keycloak/certs/login.crt
+      - --https-certificate-key-file=/opt/keycloak/certs/login.key
       - --proxy-headers=xforwarded
-      - --hostname=https://localhost:8443
+      - --hostname=https://sso-portal-login:8443
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
     volumes:
       - ./keycloak/realm-sso-portal.json:/opt/keycloak/data/import/realm-sso-portal.json:ro
+      - ./certs/login.crt:/opt/keycloak/certs/login.crt:ro
+      - ./certs/login.key:/opt/keycloak/certs/login.key:ro
 
   apache:
     image: httpd:2.4
@@ -21,5 +25,6 @@ services:
       - "127.0.0.1:8443:8443"
     volumes:
       - ./apache/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro
-      - ./certs/server.crt:/etc/certs/server.crt:ro
-      - ./certs/server.key:/etc/certs/server.key:ro
+      - ./certs/login.crt:/etc/certs/login.crt:ro
+      - ./certs/login.key:/etc/certs/login.key:ro
+      - ./certs/ca.crt:/etc/certs/ca.crt:ro

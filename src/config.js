@@ -5,12 +5,14 @@ const REQUIRED = [
   'clientId',
   'clientSecret',
   'redirectUri',
+  'tlsCertPath',
+  'tlsKeyPath',
 ]
 
 export function loadConfig(env = process.env) {
   return {
     port: Number(env.PORT || 3000),
-    appBaseUrl: env.APP_BASE_URL || 'http://localhost:3000',
+    appBaseUrl: env.APP_BASE_URL || 'https://sso-portal-web:3000',
     sessionSecret: env.SESSION_SECRET,
     issuerUrl: env.OIDC_ISSUER_URL,
     clientId: env.OIDC_CLIENT_ID,

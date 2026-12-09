@@ -3,12 +3,15 @@ import test from 'node:test'
 import request from 'supertest'
 import { createApp } from '../src/app.js'
 
+const APP_BASE = 'https://sso-portal-web:3000'
+const LOGIN_BASE = 'https://sso-portal-login:8443'
+
 function createMockOidc() {
   return {
     completes: 0,
     async begin() {
       return {
-        url: 'http://keycloak.test/auth?state=expected-state',
+        url: `${LOGIN_BASE}/auth?state=expected-state`,
         state: 'expected-state',
         nonce: 'expected-nonce',
         codeVerifier: 'verifier',
@@ -32,7 +35,7 @@ function createMockOidc() {
       }
     },
     logoutUrl({ postLogoutRedirectUri }) {
-      return `http://keycloak.test/logout?post=${encodeURIComponent(postLogoutRedirectUri)}`
+      return `${LOGIN_BASE}/logout?post=${encodeURIComponent(postLogoutRedirectUri)}`
     },
   }
 }
@@ -41,7 +44,8 @@ function build(oidc = createMockOidc()) {
   const app = createApp({
     config: {
       sessionSecret: 'test-secret',
-      appBaseUrl: 'http://localhost:3000',
+      appBaseUrl: APP_BASE,
+      // supertest no termina TLS; COOKIE_SECURE=true en .env real.
       cookieSecure: false,
     },
     oidc,
@@ -119,7 +123,7 @@ test('el cierre de sesión invalida la sesión', async () => {
 
   const logout = await agent.post('/logout')
   assert.equal(logout.status, 302)
-  assert.match(logout.headers.location, /^http:\/\/keycloak\.test\/logout/)
+  assert.match(logout.headers.location, /^https:\/\/sso-portal-login:8443\/logout/)
 
   const me = await agent.get('/api/me')
   assert.equal(me.status, 401)
@@ -159,12 +163,11 @@ test('si el proveedor no responde, login no crea sesión', async () => {
   assert.match(response.headers.location, /error=proveedor/)
 })
 
-test('la cookie de sesión es httpOnly y no es Secure en HTTP', async () => {
+test('la cookie de sesión es httpOnly y SameSite=Lax', async () => {
   const { app } = build()
   const response = await request(app).get('/login')
   const cookie = response.headers['set-cookie']?.join(';') ?? ''
   assert.match(cookie, /portal\.sid=/)
   assert.match(cookie, /HttpOnly/i)
   assert.match(cookie, /SameSite=Lax/i)
-  assert.doesNotMatch(cookie, /Secure/i)
 })

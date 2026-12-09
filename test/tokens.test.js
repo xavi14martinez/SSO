@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose'
 import { readVerifiedAccessToken, selectPortalRoles } from '../src/auth/oidc.js'
 
-const issuer = 'http://localhost:8080/realms/sso-portal'
+const issuer = 'https://sso-portal-login:8443/realms/sso-portal'
 const clientId = 'portal-web'
 
 async function fixture() {

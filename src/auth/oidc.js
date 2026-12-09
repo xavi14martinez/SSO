@@ -1,18 +1,13 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import * as client from 'openid-client'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 
 const PORTAL_ROLES = new Set(['user', 'admin'])
 
 export async function createOidcClient(config) {
-  const issuer = new URL(config.issuerUrl)
   const oidcConfig = await client.discovery(
-    issuer,
+    new URL(config.issuerUrl),
     config.clientId,
     config.clientSecret,
-    undefined,
-    issuer.protocol === 'http:' ? { execute: [client.allowInsecureRequests] } : undefined,
   )
   const metadata = oidcConfig.serverMetadata()
   if (!metadata.jwks_uri || !metadata.issuer) {
@@ -53,14 +48,6 @@ export async function createOidcClient(config) {
         issuer: metadata.issuer,
         clientId: config.clientId,
       })
-
-      if (process.env.TOKEN_SAMPLE_PATH) {
-        fs.mkdirSync(path.dirname(process.env.TOKEN_SAMPLE_PATH), { recursive: true })
-        fs.writeFileSync(process.env.TOKEN_SAMPLE_PATH, `${JSON.stringify({
-          id_token: tokens.id_token,
-          access_token: tokens.access_token,
-        }, null, 2)}\n`)
-      }
 
       return {
         idToken: tokens.id_token,

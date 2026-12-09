@@ -12,16 +12,10 @@ assertRuntimeConfig(config)
 const oidc = await createOidcClient(config)
 const app = createApp({ config, oidc })
 
-if (config.tlsCertPath && config.tlsKeyPath) {
-  const tls = {
-    cert: fs.readFileSync(config.tlsCertPath),
-    key: fs.readFileSync(config.tlsKeyPath),
-  }
-  https.createServer(tls, app).listen(config.port, () => {
-    console.log(`Portal en ${config.appBaseUrl}`)
-  })
-} else {
-  app.listen(config.port, () => {
-    console.log(`Portal en ${config.appBaseUrl}`)
-  })
+const tls = {
+  cert: fs.readFileSync(config.tlsCertPath),
+  key: fs.readFileSync(config.tlsKeyPath),
 }
+https.createServer(tls, app).listen(config.port, () => {
+  console.log(`Portal en ${config.appBaseUrl}`)
+})
