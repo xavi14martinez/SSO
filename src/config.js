@@ -17,6 +17,8 @@ export function loadConfig(env = process.env) {
     clientSecret: env.OIDC_CLIENT_SECRET,
     redirectUri: env.OIDC_REDIRECT_URI,
     cookieSecure: env.COOKIE_SECURE === 'true',
+    tlsCertPath: env.TLS_CERT_PATH,
+    tlsKeyPath: env.TLS_KEY_PATH,
   }
 }
 

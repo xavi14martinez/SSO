@@ -10,12 +10,15 @@ Hace falta Docker y Node.js 20 o superior.
 
 ```bash
 cp .env.example .env
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain certs/ca.crt
 docker compose up
 npm install
 npm start
 ```
 
-Keycloak queda en `http://localhost:8080` y el portal en `http://localhost:3000`. La consola de Keycloak usa `admin` / `admin` (`http://localhost:8080`). Esa cuenta no entra en el portal. El secreto del cliente y las contraseñas siguientes solo sirven para desarrollo.
+El navegador tiene que confiar en `certs/ca.crt`. Sin ese paso, tanto el portal como Keycloak muestran un aviso de certificado. `npm start` arranca Express con `NODE_EXTRA_CA_CERTS=certs/ca.crt` para que el backend acepte el mismo certificado al hablar con el proxy.
+
+Keycloak no se publica en el host. Apache termina TLS en `https://localhost:8443` y reenvía a Keycloak por HTTP dentro de Compose. El portal queda en `https://localhost:3000`. La consola de Keycloak usa `admin` / `admin` (`https://localhost:8443`). Esa cuenta no entra en el portal. El secreto del cliente y las contraseñas siguientes solo sirven para desarrollo.
 
 | Usuario | Contraseña | Perfil |
 | --- | --- | --- |
@@ -26,7 +29,7 @@ Keycloak queda en `http://localhost:8080` y el portal en `http://localhost:3000`
 
 El secreto `dev-only-portal-secret` está en `.env` porque lo usa el backend, y también en `keycloak/realm-sso-portal.json` porque Keycloak importa el realm desde ese fichero. Si se cambia uno, hay que cambiar el otro.
 
-La aplicación se ejecuta en el host, no dentro de Compose. Así el navegador y Express usan el mismo emisor: `http://localhost:8080/realms/sso-portal`.
+La aplicación se ejecuta en el host, no dentro de Compose. Así el navegador y Express usan el mismo emisor: `https://localhost:8443/realms/sso-portal`. Si el realm ya se había importado con las direcciones HTTP, hay que recrear el contenedor de Keycloak para que vuelva a leer el fichero.
 
 ## Qué comprobar
 
@@ -42,11 +45,13 @@ npm test
 
 Las pruebas no levantan Keycloak. Cubren el acceso sin sesión, los dos perfiles, el cierre de sesión, un `state` que no coincide y un access token inválido, de otro cliente o caducado.
 
-## HTTP y TLS
+## HTTPS
 
-Este entorno usa HTTP en localhost. Por eso la cookie de sesión es `HttpOnly` y `SameSite=Lax`, pero no `Secure`: el navegador rechazaría una cookie `Secure` en `http://localhost`. Keycloak arranca con `start-dev`, que también publica HTTP.
+`certs/` incluye la CA de pruebas, el certificado de `localhost` y las claves privadas. Solo sirven para este entorno local. Apache y Express usan ese certificado.
 
-En un despliegue con HTTPS habría que poner `COOKIE_SECURE=true`, publicar el portal y Keycloak con certificados y hacer coincidir el emisor con ese nombre. Este repositorio no demuestra esa configuración.
+Apache publica solo `127.0.0.1:8443`. Keycloak arranca con `start-dev`, escucha HTTP en la red de Compose y tiene `--proxy-headers=xforwarded` y `--hostname=https://localhost:8443`. El proxy envía `X-Forwarded-Proto`, `X-Forwarded-Port` y `X-Forwarded-Host` para que el emisor de los tokens sea la dirección HTTPS.
+
+La cookie de sesión es `HttpOnly`, `SameSite=Lax` y `Secure`. Una CA de laboratorio no sustituye a una autoridad pública: el navegador solo confía en ella después de importarla.
 
 ## Flujo
 

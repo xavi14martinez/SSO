@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import * as client from 'openid-client'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 
@@ -51,6 +53,14 @@ export async function createOidcClient(config) {
         issuer: metadata.issuer,
         clientId: config.clientId,
       })
+
+      if (process.env.TOKEN_SAMPLE_PATH) {
+        fs.mkdirSync(path.dirname(process.env.TOKEN_SAMPLE_PATH), { recursive: true })
+        fs.writeFileSync(process.env.TOKEN_SAMPLE_PATH, `${JSON.stringify({
+          id_token: tokens.id_token,
+          access_token: tokens.access_token,
+        }, null, 2)}\n`)
+      }
 
       return {
         idToken: tokens.id_token,

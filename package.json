@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Portal interno con SSO (Keycloak, OpenID Connect y Express).",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "NODE_EXTRA_CA_CERTS=certs/ca.crt node src/server.js",
     "test": "node --test"
   },
   "engines": {
