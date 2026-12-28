@@ -4,13 +4,31 @@ Portal interno de demostración para el TFM. El navegador solo presenta las vist
 
 La alta disponibilidad no forma parte de este entorno. En la memoria queda como análisis.
 
+## Alcance académico y seguridad
+
+Este repositorio forma parte de un proyecto académico y está diseñado exclusivamente para reproducir un entorno local de demostración de autenticación SSO.
+
+Se incluyen deliberadamente certificados, claves privadas y credenciales de prueba para que cualquier persona pueda clonar el repositorio y reproducir el laboratorio sin tener que generar previamente su propia infraestructura criptográfica.
+
+Estos elementos:
+
+- Son exclusivos de este laboratorio académico.
+- No deben utilizarse en producción.
+- No deben reutilizarse en otros proyectos.
+- No representan credenciales de servicios reales.
+- No deben instalarse en equipos ni redes de terceros.
+
+La CA incluida es una autoridad certificadora de laboratorio. Su clave privada permite emitir nuevos certificados para este entorno.
+
+La confianza en esta CA debe limitarse a las máquinas utilizadas para reproducir la práctica. Al terminar, se recomienda retirar su certificado del almacén de autoridades de confianza del sistema.
+
 ## Resolución de nombres (`/etc/hosts`)
 
 El proyecto asume que **sistemas** ha configurado el fichero de hosts de la máquina donde corres el portal y el navegador. Sin estas entradas, **no funcionará**: los certificados y las URLs del realm apuntan a estos nombres, no a `localhost`.
 
 Tiene que existir exactamente:
 
-```
+```text
 127.0.0.1 sso-portal-web sso-portal-login
 ```
 
@@ -93,6 +111,7 @@ En `certs/`, solo para este entorno local:
 | Fichero | Uso |
 | --- | --- |
 | `ca.crt` | CA de laboratorio (confianza del navegador y `NODE_EXTRA_CA_CERTS`) |
+| `ca.key` | Clave privada de la CA de laboratorio, necesaria para reproducir y emitir certificados del entorno académico. |
 | `web.crt`, `web.key` | TLS del portal Express (`TLS_CERT_PATH` / `TLS_KEY_PATH`) |
 | `login.crt`, `login.key` | TLS de Apache y Keycloak (SAN: `sso-portal-login`, `keycloak`) |
 
@@ -106,3 +125,4 @@ La cookie de sesión es `HttpOnly`, `SameSite=Lax` y `Secure` (`COOKIE_SECURE=tr
 2. `/callback` comprueba el `state`, canjea el código con el secreto del cliente y el verificador, y valida el ID token y la firma del access token.
 3. La cookie guarda la identidad y los roles. El ID token se conserva solo en el servidor para el cierre de sesión. El navegador no recibe los tokens.
 4. Cada operación protegida vuelve a comprobar la sesión y el rol en Express.
+
